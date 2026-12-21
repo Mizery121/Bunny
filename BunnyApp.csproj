@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Bunny</AssemblyName>
+    <RootNamespace>BunnyApp</RootNamespace>
+    <ApplicationIcon>Assets\bunny.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>Bunny — поиск учебных напарников</Product>
+    <Authors>Учебный проект</Authors>
+    <Description>Сервис подбора учебных напарников с чатом (WPF, .NET 10, ADO.NET / Microsoft.Data.Sqlite, SQLite)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

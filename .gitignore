@@ -1,0 +1,27 @@
+# Сборка
+[Bb]in/
+[Oo]bj/
+[Dd]ist/
+[Dd]ist_new/
+*.user
+*.suo
+.vs/
+
+# Готовые сборки и архивы
+*.exe
+*.pdb
+*.zip
+!docs/**/*.zip
+
+# Локальные настройки и данные
+*.db
+*.db-shm
+*.db-wal
+chat.json
+smtp.json
+outbox/
+
+# ОС
+Thumbs.db
+desktop.ini
+.DS_Store

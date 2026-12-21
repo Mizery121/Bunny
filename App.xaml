@@ -1,0 +1,44 @@
+﻿<Application x:Class="BunnyApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:BunnyApp.ViewModels"
+             xmlns:views="clr-namespace:BunnyApp.Views"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles/Theme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+            <DataTemplate DataType="{x:Type vm:AuthViewModel}">
+                <views:AuthView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ShellViewModel}">
+                <views:ShellView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                <views:DashboardView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:MatchesViewModel}">
+                <views:MatchesView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RequestsViewModel}">
+                <views:RequestsView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ChatViewModel}">
+                <views:ChatView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:NotificationsViewModel}">
+                <views:NotificationsView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScheduleViewModel}">
+                <views:ScheduleView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
+                <views:ProfileView/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

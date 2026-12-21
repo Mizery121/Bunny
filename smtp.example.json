@@ -1,0 +1,9 @@
+{
+  "Host": "smtp.yandex.ru",
+  "Port": 587,
+  "UseSsl": true,
+  "User": "your-login@yandex.ru",
+  "Password": "пароль-приложения",
+  "From": "your-login@yandex.ru",
+  "FromName": "Bunny"
+}

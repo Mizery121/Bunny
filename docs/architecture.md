@@ -1,6 +1,8 @@
-# Архитектура АИС «Bunny»
+# Архитектура ПО «Bunny»
 
-Система **«Bunny»** разработана как настольное приложение для ОС Windows на платформе **.NET 10** с применением архитектурного паттерна **MVVM (Model–View–ViewModel)** и трёхслойной модели разделения ответственности (Layered Architecture).
+Система **Bunny** разработана как настольное приложение для Windows на платформе **.NET 10** с применением паттерна проектирования **MVVM (Model-View-ViewModel)** и слоистой архитектуры (Layered Architecture).
+
+Документ описывает фактическую реализацию: WPF, SQLite, прямые ADO.NET-запросы и собственный TCP-обмен.
 
 ---
 
@@ -8,102 +10,162 @@
 
 ```text
 +-------------------------------------------------------------------+
-
-|                   Слой представления (Bunny.UI)                   |
-|   [XAML Views]  <--->  [ViewModels (Commands, DataBinding)]       |
+|                   Слой представления (Views, XAML)                |
+|   [AuthView] [ShellView] [DashboardView] [MatchesView] ...        |
 +---------------------------------+---------------------------------+
-                                  | вызов сервисов / DTO
+                                  | DataBinding / Commands
                                   v
 +-------------------------------------------------------------------+
-
-|                   Слой бизнес-логики (Bunny.Core)                 |
-|  +-----------------+  +-------------------+  +-----------------+  |
-|  | IdentityService |  |  ProfileManager   |  | BunnyMatchEngine|  |
-|  +-----------------+  +-------------------+  +-----------------+  |
-|  +-------------------------------------------------------------+  |
-|  |                     InteractionService                      |  |
-|  +-------------------------------------------------------------+  |
+|              Слой модели представления (ViewModels)               |
+|  ObservableObject, RelayCommand, AsyncRelayCommand                |
+|  AuthViewModel · ShellViewModel · DashboardViewModel · ...        |
 +---------------------------------+---------------------------------+
-                                  | репозитории / Unit of Work
+                                  | вызовы сервисов
                                   v
 +-------------------------------------------------------------------+
-
-|                 Слой доступа к данным (Bunny.Data)                |
-|            [BunnyDbContext (Entity Framework Core)]               |
+|                    Слой бизнес-логики (Services)                  |
+|  AuthService · EmailService · MatchEngine/MatchService            |
+|  RequestService · ChatService · NotificationService               |
+|  MeetingService · PasswordHasher · AppSession                     |
+|  TcpChat (ChatServer / ChatClient / ChatProtocol)                 |
 +---------------------------------+---------------------------------+
-                                  | TCP/IP (TDS)
+                                  | ADO.NET (SqliteCommand)
                                   v
 +-------------------------------------------------------------------+
-
-|                        СУБД (MS SQL Server)                       |
-|  [Users] [Profiles] [Subjects] [Availabilities] [MatchRequests]   |
+|                    Слой доступа к данным (Data)                   |
+|      BunnyDb (схема, миграции, AppPaths) · BunnyRepository        |
+|                     SeedData (демонстрационные данные)            |
++---------------------------------+---------------------------------+
+                                  | файл БД
+                                  v
++-------------------------------------------------------------------+
+|              SQLite: %LocalAppData%\BunnyStudy\bunny.db           |
+|  [Users] [Subjects] [UserSubjects] [UserGoals] [CustomGoals]      |
+|  [Availabilities] [MatchRequests] [Messages] [Meetings]           |
+|  [EmailCodes] [NotificationReads]                                 |
 +-------------------------------------------------------------------+
 ```
 
 ---
 
-## 2. Структура решения (Solution Structure)
+## 2. Состав решения (Solution Structure)
 
-Код проекта в директории `src/` разделён на три независимых проекта (сборки) для исключения циклических зависимостей и упрощения тестирования:
+Решение состоит из одного проекта WPF — это осознанное упрощение учебного проекта: слои разделены папками и пространствами имён, а не отдельными сборками.
 
-| Проект | Назначение | Ключевые технологии |
+| Папка | Назначение | Ключевые типы |
 | :--- | :--- | :--- |
-| **`Bunny.UI`** | Графический интерфейс пользователя, навигация между экранами, валидация форм и привязка данных | C# 13, WPF, XAML, CommunityToolkit.Mvvm |
-| **`Bunny.Core`** | Доменные модели, интерфейсы репозиториев, бизнес-сервисы и движок векторного подбора напарников | .NET 10 Class Library, LINQ |
-| **`Bunny.Data`** | Контекст базы данных, конфигурации таблиц (Fluent API), миграции и реализация репозиториев | Entity Framework Core 10, MS SQL Server |
+| `Views/` | XAML-экраны, только разметка и привязки | `AuthView`, `ShellView`, `DashboardView`, `MatchesView`, `RequestsView`, `ChatView`, `NotificationsView`, `ScheduleView`, `ProfileView` |
+| `ViewModels/` | Состояние экрана, команды, вычисляемые свойства | `AuthViewModel`, `ShellViewModel`, `DashboardViewModel`, `MatchesViewModel`, `RequestsViewModel`, `ChatViewModel`, `NotificationsViewModel`, `ScheduleViewModel`, `ProfileViewModel` |
+| `Services/` | Сценарии предметной области | `AuthService`, `EmailService`, `MatchEngine`, `MatchService`, `RequestService`, `ChatService`, `NotificationService`, `MeetingService`, `PasswordHasher`, `AppSession`, `TcpChat` |
+| `Data/` | Схема SQLite, миграции, ADO.NET-запросы, демо-данные | `BunnyDb`, `BunnyRepository`, `SeedData`, `AppPaths` |
+| `Models/` | Доменные сущности и справочники | `User`, `Subject`, `UserSubject`, `UserGoal`, `CustomGoal`, `Availability`, `MatchRequest`, `Message`, `Meeting`, `Labels` |
+| `Mvvm/` | База MVVM | `ObservableObject`, `RelayCommand`, `AsyncRelayCommand` |
+| `Styles/` | Единая тема | `Theme.xaml`: палитра, карточки, кнопки, поля, чипы, навигация |
+| `Assets/` | Ресурсы | `bunny.ico`, `bunny.png` |
+
+### 2.1. Навигация
+
+`MainWindow` содержит `ContentControl`, привязанный к `ShellViewModel.Current`. Соответствие «модель представления → представление» задано через `DataTemplate` в `App.xaml`, поэтому WPF сам подставляет нужный экран по типу. Переход выполняется командой `ShellViewModel.Navigate`, боковая панель подсвечивает активный раздел.
 
 ---
 
-## 3. Описание слоёв и модулей
+## 3. Назначение слоёв
 
-### 3.1. Слой представления (`Bunny.UI`)
-Отвечает исключительно за отображение данных и обработку действий пользователя:
-* **Views (`Views/*.xaml`):**
-  * `AuthView` — экран входа и регистрации учётной записи.
-  * `ProfileView` — редактирование анкеты, выбор дисциплин (`Subject`), уровней (`SkillLevel`) и целей (`UserGoal`).
-  * `ScheduleView` — интерактивная сетка управления свободными временными слотами (`Availability`).
-  * `MatchFeedView` — лента рекомендованных напарников с отображением индекса совместимости `BunnyScore`.
-  * `RequestsView` — управление входящими и исходящими заявками на совместное обучение.
-  * `ChatView` — окно диалогов с подтверждёнными напарниками.
-* **ViewModels (`ViewModels/*ViewModel.cs`):**
-  * Инкапсулируют состояние экранов и команды (`RelayCommand`).
-  * Взаимодействуют со слоем `Bunny.Core` через внедрение зависимостей (Dependency Injection), не имея прямого доступа к `BunnyDbContext`.
+### 3.1. Слой представления (Views)
 
-### 3.2. Слой бизнес-логики (`Bunny.Core`)
-Содержит всю предметную логику приложения:
-* **`IdentityService`:** регистрация новых пользователей, проверка уникальности логина/email, хэширование паролей с солью и управление текущей сессией.
-* **`ProfileManager`:** создание и обновление профиля, валидация пересечений в расписании пользователя ($T_{start} < T_{end}$).
-* **`BunnyMatchEngine`:** трёхэтапный алгоритм подбора напарников:
-  1. Жёсткая фильтрация по пересечению слотов доступности ($\ge 45$ минут в неделю) и исключение уже обработанных анкет.
-  2. Расчёт косинусного сходства ($Sim_{vec}$) по векторам предметов, уровней и учебных целей.
-  3. Вычисление среднего гармонического направленных оценок ($BunnyScore$) и отсечение кандидатов с результатом ниже `40%`.
-* **`InteractionService`:** отправка заявок (`MatchRequest`), смена статусов (`Pending` $\rightarrow$ `Accepted` / `Declined`), сохранение и загрузка истории сообщений (`Message`).
+Содержит только разметку, стили и привязки; бизнес-логики нет:
 
-### 3.3. Слой доступа к данным (`Bunny.Data`)
-Обеспечивает персистентность данных и работу с СУБД:
-* **`BunnyDbContext`:** настройка связей между сущностями (один-к-одному для `User`–`Profile`, многие-ко-многим через `UserSubject`), индексов и ограничений целостности.
-* **Паттерн Repository / Unit of Work:** изолирует SQL-запросы и логику работы Entity Framework Core от бизнес-сервисов.
+* `AuthView` — вход и регистрация с подтверждением почты кодом.
+* `ShellView` — каркас: боковая навигация, шапка, область содержимого.
+* `DashboardView` — сводка, ближайшие занятия, прогресс по предметам, график активности, история встреч.
+* `MatchesView` — карточки кандидатов с BunnyScore, общими предметами и пересечением времени.
+* `RequestsView` — входящие и исходящие заявки.
+* `ChatView` — список диалогов, история сообщений, поле ввода, статус доставки.
+* `NotificationsView` — лента уведомлений с фильтрами.
+* `ScheduleView` — свободные слоты: повторяющиеся по дням недели и разовые с датой.
+* `ProfileView` — профиль: имя, группа, описание, формат подготовки, предметы с уровнем, цели.
+
+### 3.2. Слой модели представления (ViewModels)
+
+* Хранит состояние экрана и вычисляемые свойства, реализует `INotifyPropertyChanged` через базовый `ObservableObject`.
+* Команды: `RelayCommand` для синхронных действий и `AsyncRelayCommand` для операций с БД и сетью.
+* Зависимости передаются через конструктор: `ShellViewModel` создаёт модели представления разделов и владеет общими сервисами (`ChatClient`, текущий пользователь).
+* Долгие операции (отправка кода, соединение с сервером) выполняются асинхронно, интерфейс не блокируется.
+
+### 3.3. Слой бизнес-логики (Services)
+
+* **`AuthService`** — регистрация и вход, проверка кодов подтверждения, политика пароля.
+* **`EmailService`** — отправка кода по SMTP либо демо-режим с сохранением письма в `outbox`.
+* **`MatchEngine`** — алгоритм BunnyScore: жёсткие фильтры и гармоническое среднее направленных оценок.
+* **`MatchService`** — выборка кандидатов и сопоставление с существующими заявками.
+* **`RequestService`** — создание заявок, смена статуса `Pending` → `Accepted` / `Declined`.
+* **`ChatService`** — сообщения и диалоги по принятым парам.
+* **`TcpChat`** — `ChatServer` (встроенный сервер), `ChatClient` (клиент с автопереподключением), `ChatProtocol` (JSON-кадры).
+* **`NotificationService`** — вычисление ленты уведомлений из текущего состояния данных.
+* **`MeetingService`** — история проведённых занятий, оценки и репутация напарника.
+* **`PasswordHasher`** — хеширование пароля (SHA-256 с «перцем», учебная схема).
+* **`AppSession`** — текущий пользователь.
+
+### 3.4. Слой доступа к данным (Data)
+
+* **`BunnyDb`** — открывает соединение, выполняет DDL (`CREATE TABLE IF NOT EXISTS`), создаёт индексы и точечные миграции (`ALTER TABLE ADD COLUMN`, если колонки нет). Путь к файлу задаёт `AppPaths.DataDirectory`.
+* **`BunnyRepository`** — параметризованные запросы ADO.NET: пользователи, предметы, цели, слоты, заявки, сообщения, встречи, коды, отметки уведомлений. Связанные объекты собираются из нескольких запросов и связываются в памяти.
+* **`SeedData`** — демонстрационные данные при пустой базе.
+
+ORM не используется: это требование учебного задания, все запросы — через `SqliteCommand` с параметрами.
 
 ---
 
-## 4. Модель данных (Основные сущности)
+## 4. Модель данных (основные сущности)
 
-| Сущность | Описание | Ключевые поля |
+| Сущность | Назначение | Ключевые поля |
 | :--- | :--- | :--- |
-| **`Users`** | Учётная запись для входа в систему | `Id`, `Email`, `PasswordHash`, `CreatedAt` |
-| **`Profiles`** | Публичная анкета студента | `UserId`, `FullName`, `StudyGroup`, `Bio`, `PreferredMode` |
-| **`Subjects`** | Справочник учебных дисциплин | `Id`, `Title`, `Category` |
-| **`UserSubjects`** | Связь пользователя с предметом и уровнем | `UserId`, `SubjectId`, `SkillLevel` (1–3) |
-| **`UserGoals`** | Цели совместного обучения | `Id`, `UserId`, `GoalType` |
-| **`Availabilities`** | Свободные временные слоты пользователя | `Id`, `UserId`, `DayOfWeek`, `StartTime`, `EndTime` |
-| **`MatchRequests`** | Заявки на образование учебной пары | `Id`, `SenderId`, `ReceiverId`, `Status`, `CreatedAt` |
-| **`Messages`** | Сообщения в чате подтверждённой пары | `Id`, `MatchRequestId`, `AuthorId`, `Content`, `SentAt` |
+| **`Users`** | Учётная запись | `Id`, `Email` (уникальный), `PasswordHash`, `PreferredMode`, `AvatarColor` |
+| **`Subjects`** | Справочник предметов | `Id`, `Title`, `Category` |
+| **`UserSubjects`** | Предметы пользователя и уровень | `UserId`, `SubjectId`, `Level` (1–3) |
+| **`UserGoals`** | Стандартные цели | `UserId`, `Goal` |
+| **`CustomGoals`** | Свои цели | `UserId`, `Title` |
+| **`Availabilities`** | Свободные слоты | `UserId`, `DayOfWeek`, `StartMinutes`, `EndMinutes`, `Date` |
+| **`MatchRequests`** | Заявки на пару | `SenderId`, `ReceiverId`, `Status`, `CreatedAt` |
+| **`Messages`** | Сообщения диалога | `MatchRequestId`, `AuthorId`, `Uid`, `Content`, `Delivered` |
+| **`Meetings`** | Проведённые занятия | `RequestId`, `AuthorId`, `PartnerId`, `Minutes`, `Rating`, `Note` |
+| **`EmailCodes`** | Коды подтверждения почты | `Email`, `Code`, `ExpiresAt`, `IsUsed` |
+| **`NotificationReads`** | Прочитанные уведомления | `UserId`, `NotificationKey` |
+
+Связи: пользователь → предметы / цели / слоты (1:N), заявка → сообщения (1:N), заявка → встречи (1:N). Профильные записи удаляются каскадно; заявки защищены ограничением `ON DELETE RESTRICT`.
 
 ---
 
-## 5. Поток данных (на примере подбора напарника)
+## 5. Поток данных (на примере подбора напарников)
 
-1. Пользователь открывает вкладку подбора $\rightarrow$ `MatchFeedViewModel` вызывает метод `GetRecommendationsAsync(currentUserId)` в `BunnyMatchEngine`.
-2. `BunnyMatchEngine` через репозитории `Bunny.Data` запрашивает профили кандидатов с активными слотами расписания и исключает пользователей из `MatchRequests`.
-3. Движок строит векторы компетенций, рассчитывает `BunnyScore` и возвращает отсортированный список DTO-объектов `MatchCandidateDto`.
-4. `MatchFeedViewModel` обновляет коллекцию `ObservableCollection<MatchCandidateDto>`, и WPF автоматически отрисовывает карточки в `MatchFeedView`.
+1. Пользователь открывает раздел «Подбор» → `ShellViewModel.Navigate` создаёт и активирует `MatchesViewModel`.
+2. `MatchesViewModel` вызывает `MatchService.GetCandidates(userId)`.
+3. `MatchService` читает пользователя и остальных через `BunnyRepository`, затем для каждой пары вызывает `MatchEngine.Evaluate`.
+4. `MatchEngine` отбрасывает неподходящих (нет общего предмета, пересечение < 45 минут, низкое сходство) и считает `BunnyScore` как гармоническое среднее направленных оценок.
+5. `MatchesViewModel` складывает результат в `ObservableCollection<MatchCandidateVm>`; WPF автоматически строит карточки в `MatchesView`.
+6. Отправка заявки вызывает `RequestService`, обновляет статус карточки и счётчик в навигации.
+
+### 5.1. Поток сообщения в чате
+
+```text
+ChatViewModel.Send
+   → ChatService.SaveMessage (SQLite, Uid)
+   → ChatClient.Send (кадр message по TCP)
+        → ChatServer: доставка адресату / очередь до 200 кадров
+        ← кадр ack  → MessageVm.Delivered = true
+```
+
+Если получатель не в сети, сообщение остаётся в очереди сервера и доставляется при подключении; история при этом уже сохранена локально.
+
+---
+
+## 6. Развёртывание
+
+| Компонент | Требование |
+| :--- | :--- |
+| ОС | Windows 10/11 x64 |
+| Среда выполнения | Не требуется: дистрибутив self-contained |
+| Данные | `%LocalAppData%\BunnyStudy\` (создаётся автоматически) |
+| Сеть | Локальный TCP-порт 5055 для чата (переопределяется `chat.json`) |
+
+Поставка — один файл `Bunny.exe` (публикация `PublishSingleFile` + `EnableCompressionInSingleFile`). Обновление сводится к замене файла; данные в профиле пользователя сохраняются.
