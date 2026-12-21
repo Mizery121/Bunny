@@ -1,4 +1,4 @@
-# Bunny — поиск учебных напарников
+﻿# Bunny — поиск учебных напарников
 
 **Настольное приложение для студентов: подбор напарника по предметам, уровню и свободному времени — вместо случайных знакомств в чатах группы.**
 
@@ -7,7 +7,7 @@
 ![WPF](https://img.shields.io/badge/WPF-MVVM-5B6CFF)
 ![SQLite](https://img.shields.io/badge/SQLite-ADO.NET-003B57?logo=sqlite&logoColor=white)
 
-[![Скачать](https://img.shields.io/badge/⬇_Скачать_Bunny.exe-v1.1-2EA043?style=for-the-badge)](../../releases/latest)
+[![Скачать Bunny.exe v1.1](https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C-Bunny.exe_v1.1-2EA043?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Mizery121/Bunny/releases/latest)
 
 ---
 
@@ -26,7 +26,7 @@
 
 ## Быстрый старт
 
-1. Откройте раздел **[Releases](../../releases/latest)** и скачайте `Bunny.exe`.
+1. Откройте раздел **[Releases](https://github.com/Mizery121/Bunny/releases/latest)** и скачайте `Bunny.exe`.
 2. Запустите файл — установка не требуется: это самостоятельная сборка (self-contained, один файл).
 3. Войдите под демонстрационным аккаунтом:
 
