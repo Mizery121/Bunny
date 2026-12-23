@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows.Media;
+using Microsoft.Win32;
 using BunnyApp.Data;
 using BunnyApp.Models;
 using BunnyApp.Mvvm;
@@ -88,6 +90,8 @@ public class ProfileViewModel : ObservableObject
     private string _newSubjectTitle = string.Empty;
     private string _newCustomGoalTitle = string.Empty;
     private string _customItemsNotice = string.Empty;
+    private string _photoNotice = string.Empty;
+    private bool _photoNoticeError;
 
     public ProfileViewModel(ShellViewModel shell)
     {
@@ -95,11 +99,15 @@ public class ProfileViewModel : ObservableObject
         SaveCommand = new RelayCommand(Save);
         AddSubjectCommand = new RelayCommand(AddCustomSubject);
         AddCustomGoalCommand = new RelayCommand(AddCustomGoal);
+        PickPhotoCommand = new RelayCommand(PickPhoto);
+        RemovePhotoCommand = new RelayCommand(RemovePhoto);
     }
 
     public RelayCommand SaveCommand { get; }
     public RelayCommand AddSubjectCommand { get; }
     public RelayCommand AddCustomGoalCommand { get; }
+    public RelayCommand PickPhotoCommand { get; }
+    public RelayCommand RemovePhotoCommand { get; }
 
     public ObservableCollection<SubjectOptionVm> Subjects { get; } = new();
     public ObservableCollection<GoalOptionVm> Goals { get; } = new();
@@ -133,6 +141,38 @@ public class ProfileViewModel : ObservableObject
     public string Initials => _shell.UserInitials;
     public Brush AvatarBrush => _shell.AvatarBrush;
     public string GroupInfo => _shell.UserGroup;
+
+    public ImageBrush? AvatarPhotoBrush => _shell.UserAvatarPhotoBrush;
+    public bool HasPhoto => _shell.UserHasPhoto;
+    public string PhotoHint => HasPhoto
+        ? "Нажмите на фото, чтобы сменить"
+        : "Нажмите на фото, чтобы загрузить";
+
+    public string PhotoNotice
+    {
+        get => _photoNotice;
+        private set
+        {
+            if (Set(ref _photoNotice, value))
+                OnPropertyChanged(nameof(HasPhotoNotice));
+        }
+    }
+
+    public bool HasPhotoNotice => PhotoNotice.Length > 0;
+
+    public bool PhotoNoticeError
+    {
+        get => _photoNoticeError;
+        private set
+        {
+            if (Set(ref _photoNoticeError, value))
+                OnPropertyChanged(nameof(PhotoNoticeBrush));
+        }
+    }
+
+    public Brush PhotoNoticeBrush => PhotoNoticeError
+        ? UiHelpers.BrushFromHex("#D64545")
+        : UiHelpers.BrushFromHex("#12A66A");
 
     public string DisplayName
     {
@@ -218,9 +258,8 @@ public class ProfileViewModel : ObservableObject
         OnPropertyChanged(nameof(Bio));
         OnPropertyChanged(nameof(ModeIndex));
         OnPropertyChanged(nameof(Email));
-        OnPropertyChanged(nameof(Initials));
-        OnPropertyChanged(nameof(AvatarBrush));
         OnPropertyChanged(nameof(GroupInfo));
+        NotifyAvatarChanged();
 
         Subjects.Clear();
         foreach (var subject in BunnyRepository.GetSubjects())
@@ -241,7 +280,66 @@ public class ProfileViewModel : ObservableObject
             CustomGoals.Add(new CustomGoalVm(this, goal.Title));
 
         CustomItemsNotice = string.Empty;
+        PhotoNotice = string.Empty;
+        PhotoNoticeError = false;
         RefreshCounts(user.PreferredMode);
+    }
+
+    private void NotifyAvatarChanged()
+    {
+        OnPropertyChanged(nameof(AvatarPhotoBrush));
+        OnPropertyChanged(nameof(HasPhoto));
+        OnPropertyChanged(nameof(PhotoHint));
+        OnPropertyChanged(nameof(Initials));
+        OnPropertyChanged(nameof(AvatarBrush));
+    }
+
+    /// <summary>Открывает диалог выбора фото и сразу сохраняет его в профиль.</summary>
+    private void PickPhoto()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Фото профиля",
+            Filter = "Изображения (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|Все файлы (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        try
+        {
+            var relativePath = AvatarService.Import(_shell.User.Id, dialog.FileName);
+            BunnyRepository.UpdateUserAvatar(_shell.User.Id, relativePath);
+            ApplyAvatarChange("Фото профиля обновлено.", isError: false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException or NotSupportedException)
+        {
+            PhotoNotice = ex.Message;
+            PhotoNoticeError = true;
+        }
+    }
+
+    /// <summary>Убирает фото профиля и возвращает аватар с инициалами.</summary>
+    private void RemovePhoto()
+    {
+        var current = BunnyRepository.GetUserById(_shell.User.Id)?.AvatarPath;
+        if (string.IsNullOrEmpty(current) && !_shell.UserHasPhoto)
+            return;
+
+        AvatarService.Remove(current);
+        BunnyRepository.UpdateUserAvatar(_shell.User.Id, string.Empty);
+        ApplyAvatarChange("Фото профиля удалено.", isError: false);
+    }
+
+    private void ApplyAvatarChange(string message, bool isError)
+    {
+        _shell.ReloadUser();
+        NotifyAvatarChanged();
+        PhotoNotice = message;
+        PhotoNoticeError = isError;
+        _shell.RefreshStatus();
     }
 
     private void RefreshCounts(LearningMode mode)

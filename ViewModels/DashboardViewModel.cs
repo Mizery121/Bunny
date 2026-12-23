@@ -102,6 +102,7 @@ public sealed class MeetingVm : ObservableObject
         PartnerId = meeting.PartnerId;
         Initials = UiHelpers.Initials(PartnerName);
         AvatarBrush = UiHelpers.BrushFromHex(meeting.Partner?.AvatarColor ?? "#5B6CFF");
+        Photo = AvatarService.CreateBrush(meeting.Partner?.AvatarPath);
         DateText = meeting.HeldOn.ToString("dd.MM.yyyy");
         MinutesText = Labels.Duration(meeting.Minutes);
         SubjectText = subjectText;
@@ -121,6 +122,7 @@ public sealed class MeetingVm : ObservableObject
     public string PartnerName { get; }
     public string Initials { get; }
     public Brush AvatarBrush { get; }
+    public ImageBrush? Photo { get; }
     public string DateText { get; }
     public string MinutesText { get; }
     public string SubjectText { get; }

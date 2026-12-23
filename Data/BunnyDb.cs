@@ -18,6 +18,17 @@ public static class AppPaths
     }
 
     public static string DatabasePath => Path.Combine(DataDirectory, "bunny.db");
+
+    /// <summary>Каталог загруженных фотографий профиля.</summary>
+    public static string AvatarsDirectory
+    {
+        get
+        {
+            var dir = Path.Combine(DataDirectory, "avatars");
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+    }
 }
 
 /// <summary>
@@ -63,6 +74,7 @@ public static class BunnyDb
         EnsureColumn(connection, "Availabilities", "Date", "TEXT NULL");
         EnsureColumn(connection, "Messages", "Uid", "TEXT NOT NULL DEFAULT ''");
         EnsureColumn(connection, "Messages", "Delivered", "INTEGER NOT NULL DEFAULT 1");
+        EnsureColumn(connection, "Users", "AvatarPath", "TEXT NOT NULL DEFAULT ''");
 
         using (var index = connection.CreateCommand())
         {
@@ -100,6 +112,7 @@ public static class BunnyDb
             Bio           TEXT    NOT NULL DEFAULT '',
             PreferredMode INTEGER NOT NULL DEFAULT 0,
             AvatarColor   TEXT    NOT NULL DEFAULT '#5B6CFF',
+            AvatarPath    TEXT    NOT NULL DEFAULT '',
             CreatedAt     TEXT    NOT NULL
         );
 

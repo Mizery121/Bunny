@@ -49,8 +49,8 @@ public static class BunnyRepository
         using var conn = BunnyDb.Open();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO Users (Email, PasswordHash, DisplayName, StudyGroup, Bio, PreferredMode, AvatarColor, CreatedAt)
-            VALUES ($email, $hash, $name, $group, $bio, $mode, $color, $created);
+            INSERT INTO Users (Email, PasswordHash, DisplayName, StudyGroup, Bio, PreferredMode, AvatarColor, AvatarPath, CreatedAt)
+            VALUES ($email, $hash, $name, $group, $bio, $mode, $color, $avatar, $created);
             SELECT last_insert_rowid();
             """;
         cmd.Parameters.AddWithValue("$email", user.Email);
@@ -60,6 +60,7 @@ public static class BunnyRepository
         cmd.Parameters.AddWithValue("$bio", user.Bio);
         cmd.Parameters.AddWithValue("$mode", (int)user.PreferredMode);
         cmd.Parameters.AddWithValue("$color", user.AvatarColor);
+        cmd.Parameters.AddWithValue("$avatar", user.AvatarPath);
         cmd.Parameters.AddWithValue("$created", user.CreatedAt);
 
         user.Id = Convert.ToInt32(cmd.ExecuteScalar());
@@ -171,6 +172,16 @@ public static class BunnyRepository
             Execute(conn, tx, "INSERT INTO CustomGoals (UserId, Title) VALUES ($user, $title);", ("$user", user.Id), ("$title", title));
 
         tx.Commit();
+    }
+
+    /// <summary>Обновляет путь к фотографии профиля (пустая строка — фото удалено).</summary>
+    public static void UpdateUserAvatar(int userId, string avatarPath)
+    {
+        using var conn = BunnyDb.Open();
+        Execute(conn, null,
+            "UPDATE Users SET AvatarPath = $path WHERE Id = $id;",
+            ("$path", avatarPath ?? string.Empty),
+            ("$id", userId));
     }
 
     /// <summary>Нормализует название своей цели: обрезает пробелы, схлопывает повторяющиеся и ограничивает длину.</summary>
@@ -318,7 +329,7 @@ public static class BunnyRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
             SELECT m.Id, m.MatchRequestId, m.AuthorId, m.PartnerId, m.HeldOn, m.Minutes,
-                   m.Rating, m.Note, m.CreatedAt, u.DisplayName, u.AvatarColor
+                   m.Rating, m.Note, m.CreatedAt, u.DisplayName, u.AvatarColor, u.AvatarPath
             FROM Meetings m
             JOIN Users u ON u.Id = m.PartnerId
             WHERE m.AuthorId = $user
@@ -345,7 +356,8 @@ public static class BunnyRepository
                 {
                     Id = reader.GetInt32(3),
                     DisplayName = reader.GetString(9),
-                    AvatarColor = reader.GetString(10)
+                    AvatarColor = reader.GetString(10),
+                    AvatarPath = reader.GetString(11)
                 }
             });
         }
@@ -690,7 +702,7 @@ public static class BunnyRepository
         {
             cmd.CommandText = $"""
                 SELECT u.Id, u.Email, u.PasswordHash, u.DisplayName, u.StudyGroup, u.Bio,
-                       u.PreferredMode, u.AvatarColor, u.CreatedAt
+                       u.PreferredMode, u.AvatarColor, u.AvatarPath, u.CreatedAt
                 FROM Users u
                 {where}
                 ORDER BY u.Id;
@@ -710,7 +722,8 @@ public static class BunnyRepository
                     Bio = reader.GetString(5),
                     PreferredMode = (LearningMode)reader.GetInt32(6),
                     AvatarColor = reader.GetString(7),
-                    CreatedAt = ReadUtcDate(reader, 8)
+                    AvatarPath = reader.GetString(8),
+                    CreatedAt = ReadUtcDate(reader, 9)
                 });
             }
         }
@@ -897,7 +910,7 @@ public static class BunnyRepository
         {
             cmd.CommandText = $"""
                 SELECT u.Id, u.Email, u.PasswordHash, u.DisplayName, u.StudyGroup, u.Bio,
-                       u.PreferredMode, u.AvatarColor, u.CreatedAt
+                       u.PreferredMode, u.AvatarColor, u.AvatarPath, u.CreatedAt
                 FROM Users u
                 WHERE u.Id IN ({userIn});
                 """;
@@ -916,7 +929,8 @@ public static class BunnyRepository
                     Bio = reader.GetString(5),
                     PreferredMode = (LearningMode)reader.GetInt32(6),
                     AvatarColor = reader.GetString(7),
-                    CreatedAt = ReadUtcDate(reader, 8)
+                    AvatarPath = reader.GetString(8),
+                    CreatedAt = ReadUtcDate(reader, 9)
                 });
             }
         }

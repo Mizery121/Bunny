@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:BunnyApp.Controls"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="760">
     <Grid>
         <Grid.ColumnDefinitions>
@@ -40,10 +41,10 @@
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Border Width="40" Height="40" CornerRadius="20" Background="{Binding AvatarBrush}">
-                                    <TextBlock Text="{Binding PartnerInitials}" Foreground="White" FontSize="13" FontWeight="SemiBold"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
+                                <controls:AvatarView Diameter="40" InitialsFontSize="13"
+                                                     Initials="{Binding PartnerInitials}"
+                                                     AvatarBrush="{Binding AvatarBrush}"
+                                                     Photo="{Binding Photo}"/>
                                 <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding PartnerName}" FontSize="13" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
@@ -91,10 +92,10 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="40" Height="40" CornerRadius="20" Background="{Binding Selected.AvatarBrush}">
-                            <TextBlock Text="{Binding Selected.PartnerInitials}" Foreground="White" FontSize="13" FontWeight="SemiBold"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <controls:AvatarView Diameter="40" InitialsFontSize="13"
+                                             Initials="{Binding Selected.PartnerInitials}"
+                                             AvatarBrush="{Binding Selected.AvatarBrush}"
+                                             Photo="{Binding Selected.Photo}"/>
                         <StackPanel Grid.Column="1" Margin="11,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{Binding Selected.PartnerName}" FontSize="15" FontWeight="SemiBold"
                                        Foreground="{StaticResource TextPrimaryBrush}"/>

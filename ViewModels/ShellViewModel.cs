@@ -16,11 +16,13 @@ public class ShellViewModel : ObservableObject
     private string _pageKey = "dashboard";
     private string _pageTitle = string.Empty;
     private string _pageSubtitle = string.Empty;
+    private ImageBrush? _avatarPhotoBrush;
 
     public ShellViewModel(User user, Action onLogout)
     {
         _user = user;
         _onLogout = onLogout;
+        RefreshAvatarPhoto();
 
         ChatClient = new ChatClient(ChatSettings.Load());
 
@@ -112,6 +114,12 @@ public class ShellViewModel : ObservableObject
     public string UserEmail => _user.Email;
     public Brush AvatarBrush => UiHelpers.BrushFromHex(_user.AvatarColor);
 
+    /// <summary>Фото профиля в виде кисти для круглого аватара; null, если фото не загружено.</summary>
+    public ImageBrush? UserAvatarPhotoBrush => _avatarPhotoBrush;
+    public bool UserHasPhoto => _avatarPhotoBrush is not null;
+
+    private void RefreshAvatarPhoto() => _avatarPhotoBrush = AvatarService.CreateBrush(_user.AvatarPath);
+
     public string Greeting
     {
         get
@@ -172,7 +180,7 @@ public class ShellViewModel : ObservableObject
 
     public string StatusLine => $"Статус: {StatusText}";
     public string SyncText => "Синхронизировано";
-    public string AppVersionText => "Bunny v1.0";
+    public string AppVersionText => "Bunny v1.1";
     public string ClockText => DateTime.Now.ToString("dd.MM.yyyy HH:mm");
 
     /// <summary>Пересчитывает текст строки состояния (вызывают страницы после изменения данных).</summary>
@@ -324,6 +332,7 @@ public class ShellViewModel : ObservableObject
 
         _user = fresh;
         AppSession.SignIn(fresh);
+        RefreshAvatarPhoto();
 
         OnPropertyChanged(nameof(User));
         OnPropertyChanged(nameof(UserName));
@@ -331,6 +340,8 @@ public class ShellViewModel : ObservableObject
         OnPropertyChanged(nameof(UserInitials));
         OnPropertyChanged(nameof(UserEmail));
         OnPropertyChanged(nameof(AvatarBrush));
+        OnPropertyChanged(nameof(UserAvatarPhotoBrush));
+        OnPropertyChanged(nameof(UserHasPhoto));
         OnPropertyChanged(nameof(Greeting));
     }
 

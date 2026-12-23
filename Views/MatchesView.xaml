@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:BunnyApp.Controls"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="760">
     <Grid>
         <Grid.RowDefinitions>
@@ -145,10 +146,10 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="46" Height="46" CornerRadius="23" Background="{Binding AvatarBrush}">
-                                            <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="15" FontWeight="SemiBold"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
+                                        <controls:AvatarView Diameter="46" InitialsFontSize="15"
+                                                             Initials="{Binding Initials}"
+                                                             AvatarBrush="{Binding AvatarBrush}"
+                                                             Photo="{Binding Photo}"/>
                                         <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" Style="{StaticResource H3}" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Text="{Binding Group}" Style="{StaticResource CaptionText}" Margin="0,3,0,0"

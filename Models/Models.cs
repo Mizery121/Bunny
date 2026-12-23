@@ -47,6 +47,10 @@ public class User
     [MaxLength(16)]
     public string AvatarColor { get; set; } = "#5B6CFF";
 
+    /// <summary>Относительный путь к загруженному фото профиля (например, avatars\user_1.png).</summary>
+    [MaxLength(260)]
+    public string AvatarPath { get; set; } = string.Empty;
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<UserSubject> Subjects { get; set; } = new();

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:BunnyApp.Controls"
              mc:Ignorable="d" d:DesignWidth="1100" d:DesignHeight="760">
     <UserControl.Resources>
         <Style x:Key="InfoLabel" TargetType="TextBlock">
@@ -30,10 +31,33 @@
             <!-- Карточка пользователя -->
             <Border Grid.Column="0" Style="{StaticResource Card}" Padding="22" VerticalAlignment="Top">
                 <StackPanel>
-                    <Border Width="88" Height="88" CornerRadius="44" Background="{Binding AvatarBrush}" HorizontalAlignment="Center">
-                        <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="28" FontWeight="SemiBold"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
+                    <!-- Кликабельное фото профиля: нажатие открывает выбор изображения -->
+                    <Button Style="{StaticResource AvatarButton}" Command="{Binding PickPhotoCommand}" HorizontalAlignment="Center"
+                            ToolTip="{Binding PhotoHint}" AutomationProperties.Name="Фото профиля — выбрать изображение">
+                        <Grid Width="88" Height="88">
+                            <controls:AvatarView Diameter="88" InitialsFontSize="28"
+                                                 Initials="{Binding Initials}"
+                                                 AvatarBrush="{Binding AvatarBrush}"
+                                                 Photo="{Binding AvatarPhotoBrush}"/>
+                            <Border Width="28" Height="28" CornerRadius="14" Background="White"
+                                    BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1"
+                                    HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-3,-3">
+                                <TextBlock Text="&#xE722;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                           Foreground="{StaticResource AccentBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Button>
+                    <TextBlock Text="{Binding PhotoHint}" Style="{StaticResource CaptionText}" HorizontalAlignment="Center"
+                               Margin="0,8,0,0"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,6,0,0">
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding PickPhotoCommand}" Content="Загрузить фото"/>
+                        <Button Style="{StaticResource LinkButton}" Command="{Binding RemovePhotoCommand}" Content="Удалить фото"
+                                Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVis}}" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding PhotoNotice}" Foreground="{Binding PhotoNoticeBrush}" FontSize="12"
+                               TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" Margin="0,6,0,0"
+                               Visibility="{Binding HasPhotoNotice, Converter={StaticResource BoolToVis}}"/>
                     <TextBlock Text="{Binding DisplayName}" FontSize="18" FontWeight="SemiBold"
                                Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center"
                                TextAlignment="Center" TextWrapping="Wrap" Margin="0,14,0,0"/>

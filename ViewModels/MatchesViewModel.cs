@@ -31,6 +31,7 @@ public class MatchCardVm
         Bio = string.IsNullOrWhiteSpace(user.Bio) ? "Пользователь пока не заполнил описание." : user.Bio;
         Initials = UiHelpers.Initials(user.DisplayName);
         AvatarBrush = UiHelpers.BrushFromHex(user.AvatarColor);
+        Photo = AvatarService.CreateBrush(user.AvatarPath);
 
         Score = result.Score;
         ScoreText = result.Score.ToString("0.#") + "%";
@@ -99,6 +100,7 @@ public class MatchCardVm
     public string Bio { get; }
     public string Initials { get; }
     public Brush AvatarBrush { get; }
+    public ImageBrush? Photo { get; }
 
     public double Score { get; }
     public string ScoreText { get; }

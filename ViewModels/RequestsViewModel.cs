@@ -18,6 +18,7 @@ public class RequestRowVm
         Group = string.IsNullOrWhiteSpace(partner.StudyGroup) ? "Группа не указана" : partner.StudyGroup;
         Initials = UiHelpers.Initials(partner.DisplayName);
         AvatarBrush = UiHelpers.BrushFromHex(partner.AvatarColor);
+        Photo = AvatarService.CreateBrush(partner.AvatarPath);
         CreatedText = UiHelpers.TimeAgo(request.CreatedAt);
 
         var match = MatchEngine.Evaluate(me, partner);
@@ -51,6 +52,7 @@ public class RequestRowVm
     public string Group { get; }
     public string Initials { get; }
     public Brush AvatarBrush { get; }
+    public ImageBrush? Photo { get; }
     public string CreatedText { get; }
     public bool HasScore { get; }
     public string ScoreText { get; }

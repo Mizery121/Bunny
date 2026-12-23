@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:BunnyApp.Controls"
              mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="800">
     <Grid Background="{StaticResource BgBrush}">
         <Grid.RowDefinitions>
@@ -23,15 +24,20 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Orientation="Horizontal" Margin="6,0,0,20">
-                    <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource AccentGradientBrush}">
-                        <TextBlock Text="🐰" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="Bunny" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock Text="учебные напарники" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"/>
+                <!-- Логотип Bunny: клик открывает дашборд -->
+                <Button Style="{StaticResource BrandLinkButton}" Command="{Binding NavigateCommand}" CommandParameter="dashboard"
+                        HorizontalAlignment="Left" Margin="0,0,0,14"
+                        ToolTip="На главную — дашборд" AutomationProperties.Name="Bunny — на дашборд">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource AccentGradientBrush}">
+                            <TextBlock Text="🐰" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="Bunny" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="учебные напарники" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
                     </StackPanel>
-                </StackPanel>
+                </Button>
 
                 <StackPanel Grid.Row="1">
                     <TextBlock Text="НАВИГАЦИЯ" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}"
@@ -149,16 +155,18 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="2">
-                    <Border Background="#F8F9FE" BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1" CornerRadius="14" Padding="10">
+                    <!-- Карточка пользователя: клик открывает профиль -->
+                    <Button Style="{StaticResource SidebarUserCard}" Command="{Binding NavigateCommand}" CommandParameter="profile"
+                            ToolTip="Открыть профиль" AutomationProperties.Name="Открыть профиль">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Border Width="36" Height="36" CornerRadius="18" Background="{Binding AvatarBrush}">
-                                <TextBlock Text="{Binding UserInitials}" Foreground="White" FontSize="12" FontWeight="SemiBold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
+                            <controls:AvatarView Diameter="36" InitialsFontSize="12"
+                                                 Initials="{Binding UserInitials}"
+                                                 AvatarBrush="{Binding AvatarBrush}"
+                                                 Photo="{Binding UserAvatarPhotoBrush}"/>
                             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="{Binding UserName}" FontSize="12.5" FontWeight="SemiBold"
                                            Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
@@ -166,7 +174,7 @@
                                            TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                             </StackPanel>
                         </Grid>
-                    </Border>
+                    </Button>
 
                     <Button Style="{StaticResource NavItem}" Command="{Binding LogoutCommand}" Padding="12,9" Margin="0,6,0,0">
                         <StackPanel Orientation="Horizontal">
@@ -198,16 +206,17 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding Greeting}" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,14,0"/>
-                    <Border Background="White" BorderBrush="{StaticResource BorderLightBrush}" BorderThickness="1" CornerRadius="20" Padding="6,5,14,5">
+                    <Button Style="{StaticResource HeaderUserChip}" Command="{Binding NavigateCommand}" CommandParameter="profile"
+                            ToolTip="Открыть профиль" AutomationProperties.Name="Открыть профиль">
                         <StackPanel Orientation="Horizontal">
-                            <Border Width="30" Height="30" CornerRadius="15" Background="{Binding AvatarBrush}">
-                                <TextBlock Text="{Binding UserInitials}" Foreground="White" FontSize="11" FontWeight="SemiBold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
+                            <controls:AvatarView Diameter="30" InitialsFontSize="11"
+                                                 Initials="{Binding UserInitials}"
+                                                 AvatarBrush="{Binding AvatarBrush}"
+                                                 Photo="{Binding UserAvatarPhotoBrush}"/>
                             <TextBlock Text="{Binding UserName}" FontSize="12.5" FontWeight="SemiBold"
                                        Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" Margin="9,0,0,0"/>
                         </StackPanel>
-                    </Border>
+                    </Button>
                 </StackPanel>
             </Grid>
 

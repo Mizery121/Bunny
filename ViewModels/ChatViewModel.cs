@@ -24,6 +24,7 @@ public class ConversationVm : ObservableObject
         PartnerGroup = string.IsNullOrWhiteSpace(Partner.StudyGroup) ? "Группа не указана" : Partner.StudyGroup;
         PartnerInitials = UiHelpers.Initials(Partner.DisplayName);
         AvatarBrush = UiHelpers.BrushFromHex(Partner.AvatarColor);
+        Photo = AvatarService.CreateBrush(Partner.AvatarPath);
 
         var match = conversation.Match;
         ScoreText = match is null ? "—" : $"{match.Score:0.#}%";
@@ -42,6 +43,7 @@ public class ConversationVm : ObservableObject
     public string PartnerGroup { get; }
     public string PartnerInitials { get; }
     public Brush AvatarBrush { get; }
+    public ImageBrush? Photo { get; }
     public string ScoreText { get; }
     public string Subtitle { get; }
 
