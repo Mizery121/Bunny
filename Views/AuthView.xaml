@@ -219,7 +219,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock Text="Учебный проект · WPF, .NET 10, ADO.NET (Microsoft.Data.Sqlite) · v1.0"
+                <TextBlock Text="Учебный проект · WPF, .NET 10, ADO.NET (Microsoft.Data.Sqlite) · v1.1"
                            Style="{StaticResource CaptionText}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
             </StackPanel>
         </ScrollViewer>
@@ -237,7 +237,7 @@
                     <TextBlock Text="Статус: Локальная база данных доступна" FontSize="11.5"
                                Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                 </StackPanel>
-                <TextBlock Grid.Column="1" Text="Синхронизировано · Bunny v1.0" FontSize="11.5"
+                <TextBlock Grid.Column="1" Text="Синхронизировано · Bunny v1.1" FontSize="11.5"
                            Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"/>
             </Grid>
         </Border>
